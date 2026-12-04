@@ -18,6 +18,7 @@ hl.bind(mainMod .. " + N",      hl.dsp.layout("togglesplit"))                -- 
 hl.bind(mainMod .. " + B",      hl.dsp.exec_cmd("brave"))                    -- Opens the browser
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("~/.config/hypr/reload-waybar.sh"))     -- Reload Waybar
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("~/.config/hypr/reload-hyprpaper.sh"))  -- Reload hyprpaper after changing the wallpaper
+hl.bind(mainMod .. " + A",       hl.dsp.exec_cmd("~/.local/bin/audio-switcher"))             -- Audio-Ausgang waehlen
 
 hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd("wpctl set-volume -l 1.4 @DEFAULT_AUDIO_SINK@ 5%+"))
 hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd("wpctl set-volume -l 1.4 @DEFAULT_AUDIO_SINK@ 5%-"))
@@ -33,6 +34,12 @@ hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "left" }))   -- Move focus
 hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "right" }))  -- Move focus right
 hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "up" }))     -- Move focus up
 hl.bind(mainMod .. " + J", hl.dsp.focus({ direction = "down" }))   -- Move focus down
+
+-- Swap the focused window with the neighbour in that direction
+hl.bind(mainMod .. " + SHIFT + H", hl.dsp.window.swap({ direction = "left" }))   -- Swap with left
+hl.bind(mainMod .. " + SHIFT + L", hl.dsp.window.swap({ direction = "right" }))  -- Swap with right
+hl.bind(mainMod .. " + SHIFT + K", hl.dsp.window.swap({ direction = "up" }))     -- Swap with up
+hl.bind(mainMod .. " + SHIFT + J", hl.dsp.window.swap({ direction = "down" }))   -- Swap with down
 
 -- Switch workspaces with mainMod + [0-9]
 hl.bind(mainMod .. " + 1", hl.dsp.focus({ workspace = 1 }))   -- Switch to workspace 1
