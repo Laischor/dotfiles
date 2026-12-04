@@ -19,7 +19,7 @@
         "hyprland/window"
     ],
     "modules-right": [
-        "mpd",
+        "custom/audio",
         "pulseaudio",
         "bluetooth",
         "network",
