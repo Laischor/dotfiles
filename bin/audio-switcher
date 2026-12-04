@@ -1,0 +1,215 @@
+#!/usr/bin/env python3
+"""
+Audio-Ausgang umschalten (PipeWire/WirePlumber) - fuer Waybar.
+
+Aufruf:
+  audio-switcher             -> rofi-Menue, Auswahl wird Default-Sink
+  audio-switcher --status    -> Waybar custom-module (JSON: text/tooltip/class)
+  audio-switcher --next      -> naechster Sink durchschalten (z.B. Mausrad)
+  audio-switcher --list      -> Klartext-Liste (Debug)
+"""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+ROFI_THEME = os.path.expanduser("~/.config/rofi/config.rasi")
+
+# Font-Awesome-Glyphen (passend zur Waybar-Fontliste)
+ICONS = {
+    "headset-bt": "\uf025",   # Kopfhoerer
+    "headphones": "\uf025",
+    "speakers": "\uf028",     # Lautsprecher
+    "hdmi": "\uf26c",         # TV / HDMI
+    "card": "\uf001",         # generisch
+    "muted": "\uf026",
+}
+
+MARK_ACTIVE = "\uf111"    # gefuellter Kreis = aktueller Ausgang
+MARK_IDLE = "\uf10c"      # leerer Kreis
+
+
+def run(*cmd_args, check=False):
+    res = subprocess.run(cmd_args, capture_output=True, text=True)
+    if check and res.returncode != 0:
+        raise RuntimeError(res.stderr.strip())
+    return res.stdout
+
+
+def sink_available(s):
+    """False, wenn der aktive Port laut Jack-Sensing nicht angeschlossen ist."""
+    ports = s.get("ports") or []
+    active = s.get("active_port")
+    for p in ports:
+        if p.get("name") == active:
+            return p.get("availability") != "not available"
+    if ports:
+        return any(p.get("availability") != "not available" for p in ports)
+    return True
+
+
+def get_sinks():
+    out = run("pactl", "-f", "json", "list", "sinks")
+    try:
+        sinks = json.loads(out)
+    except json.JSONDecodeError:
+        return []
+    for s in sinks:
+        s["_avail"] = sink_available(s)
+        props = s.get("properties") or {}
+        icon = props.get("device.icon_name", "")
+        desc = s.get("description") or s.get("name", "?")
+        if "bluetooth" in icon or props.get("device.bus") == "bluetooth":
+            kind = "headset-bt"
+        elif "headphone" in icon or "Headphones" in desc:
+            kind = "headphones"
+        elif "hdmi" in s.get("name", "").lower() or "HDMI" in desc:
+            kind = "hdmi"
+        elif "speaker" in icon:
+            kind = "speakers"
+        else:
+            kind = "card"
+        s["_icon"] = ICONS[kind]
+        s["_desc"] = desc
+        s["_kind"] = kind
+    return sinks
+
+
+def get_default():
+    return run("pactl", "get-default-sink").strip()
+
+
+def shortlabel(s, limit=22):
+    d = s["_desc"]
+    for token in ("Navi 31 ", "Analog Stereo", "Digital Stereo", "HiFi__"):
+        d = d.replace(token, "")
+    d = " ".join(d.split())
+    if len(d) > limit:
+        d = d[: limit - 1].rstrip() + "\u2026"
+    return d
+
+
+def set_default(name, move_streams=True):
+    run("pactl", "set-default-sink", name)
+    if move_streams:
+        for line in run("pactl", "list", "short", "sink-inputs").splitlines():
+            if line.strip():
+                run("pactl", "move-sink-input", line.split("\t")[0], name)
+    desc = next((s["_desc"] for s in get_sinks() if s["name"] == name), name)
+    if get_default() != name:
+        # Geraet ist inzwischen weg (z.B. Bluetooth getrennt) oder Aktion verweigert
+        if shutil.which("notify-send"):
+            run("notify-send", "-u", "critical", "-a", "audio-switcher",
+                "Audio-Ausgang", f"Umschalten auf »{desc}« fehlgeschlagen")
+        print(f"Umschalten fehlgeschlagen: {name}", file=sys.stderr)
+        return False
+    if shutil.which("notify-send"):
+        run("notify-send", "-a", "audio-switcher", "-t", "1500",
+            "-i", "audio-volume-high", "Audio-Ausgang", desc)
+    return True
+
+
+def cmd_status():
+    sinks = [s for s in get_sinks() if s["_avail"]]
+    default = get_default()
+    if not sinks:
+        print(json.dumps({"text": ICONS["muted"], "class": "muted",
+                          "tooltip": "kein Ausgabegerät"}))
+        return
+    cur = next((s for s in sinks if s["name"] == default), None)
+    if cur is None:
+        # aktueller Default ist ein nicht angeschlossenes Geraet
+        cur = next((s for s in get_sinks() if s["name"] == default), None)
+    vol = (cur.get("volume") or {})
+    pcts = [int(v.get("value_percent", "0%").rstrip("%")) for v in vol.values()]
+    pct = max(pcts) if pcts else 0
+    icon = ICONS["muted"] if cur.get("mute") else cur["_icon"]
+    tip = f"{cur['_desc']}\nLautstärke: {pct}%"
+    if len(sinks) > 1:
+        tip += "\n\nWeitere Ausgänge:\n" + "\n".join(
+            f"  {MARK_ACTIVE if s['name'] == default else MARK_IDLE} {shortlabel(s)}"
+            for s in sinks)
+    hidden = len(get_sinks()) - len(sinks)
+    if hidden:
+        tip += f"\n({hidden} Gerät(e) ohne Anschluss ausgeblendet)"
+    print(json.dumps({
+        "text": f"{icon}  {shortlabel(cur, 18)}",
+        "tooltip": tip,
+        "class": "bluetooth" if cur["_kind"] == "headset-bt" else "wired",
+    }))
+
+
+def cmd_menu(show_all=False):
+    everything = get_sinks()
+    default = get_default()
+    # Nicht angeschlossene Ports ausblenden - WirePlumber ignoriert sie ohnehin
+    sinks = [s for s in everything if s["_avail"] or show_all or s["name"] == default]
+    if not sinks:
+        run("notify-send", "Audio", "Keine Ausgabegeräte gefunden")
+        return 1
+    default = get_default()
+    menu = shutil.which("rofi") or shutil.which("wofi")
+    if menu is None:
+        print("rofi/wofi nicht gefunden", file=sys.stderr)
+        return 1
+    lines = []
+    for s in sinks:
+        mark = MARK_ACTIVE if s["name"] == default else MARK_IDLE
+        tag = "  [BT]" if s["_kind"] == "headset-bt" else ""
+        if not s["_avail"]:
+            tag += "  (nicht angeschlossen)"
+        lines.append(f"{mark}  {s['_icon']}  {shortlabel(s, 34)}{tag}")
+    cmd = [menu, "-dmenu", "-i", "-p", "\uf028  Audio-Ausgang", "-lines", str(len(sinks))]
+    if os.path.basename(menu) == "rofi" and os.path.exists(ROFI_THEME):
+        cmd += ["-theme", ROFI_THEME]
+    res = subprocess.run(cmd, input="\n".join(lines), capture_output=True, text=True)
+    if res.returncode != 0:
+        return 0
+    # WICHTIG: nicht .strip() benutzen - das entfernt fuehrende Leerzeichen und
+    # damit die Zuordnung zur Zeile (Bug: nur der aktive Eintrag war waehlbar).
+    sel = res.stdout.rstrip("\n")
+    if not sel.strip():
+        return 0
+    choice = next((i for i, l in enumerate(lines) if l == sel), -1)
+    if choice < 0:
+        choice = next((i for i, l in enumerate(lines) if l.strip() == sel.strip()), -1)
+    if choice < 0:
+        print(f"Auswahl nicht zuordenbar: {sel!r}", file=sys.stderr)
+        return 1
+    return 0 if set_default(sinks[choice]["name"]) else 1
+
+
+def cmd_next():
+    sinks = get_sinks()
+    if not sinks:
+        return 1
+    default = get_default()
+    names = [s["name"] for s in sinks]
+    nxt = names[(names.index(default) + 1) % len(names)] if default in names else names[0]
+    set_default(nxt)
+    return 0
+
+
+def cmd_list():
+    default = get_default()
+    for s in get_sinks():
+        mark = "*" if s["name"] == default else " "
+        print(f"{mark} {s['name']:<55} {s['_desc']}")
+
+
+if __name__ == "__main__":
+    arg = sys.argv[1] if len(sys.argv) > 1 else "--menu"
+    try:
+        if arg == "--status":
+            cmd_status()
+        elif arg == "--list":
+            cmd_list()
+        elif arg == "--next":
+            sys.exit(cmd_next())
+        else:
+            sys.exit(cmd_menu(show_all="--all" in sys.argv))
+    except RuntimeError as exc:
+        print(f"Fehler: {exc}", file=sys.stderr)
+        sys.exit(1)
