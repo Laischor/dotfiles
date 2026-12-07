@@ -150,10 +150,10 @@
 
     // Network
     "network": {
-        "format": "{ifname}",
-        "format-wifi": "    {essid}",
-        "format-ethernet": "  {ifname}",
-        "format-disconnected": "Disconnected ⚠",
+        "format": "\uf796",
+        "format-wifi": "\uf1eb",
+        "format-ethernet": "\uf796",
+        "format-disconnected": "\uf05e",
         "tooltip-format": " {ifname} via {gwaddri}",
         "tooltip-format-wifi": "  {ifname} @ {essid}\nIP: {ipaddr}\nStrength: {signalStrength}%\nFreq: {frequency}MHz\nUp: {bandwidthUpBits} Down: {bandwidthDownBits}",
         "tooltip-format-ethernet": " {ifname}\nIP: {ipaddr}\n up: {bandwidthUpBits} down: {bandwidthDownBits}",
@@ -185,7 +185,7 @@
         "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
         "on-scroll-up": "wpctl set-volume -l 1.4 @DEFAULT_AUDIO_SINK@ 5%+",
         "on-scroll-down": "wpctl set-volume -l 1.4 @DEFAULT_AUDIO_SINK@ 5%-",
-        "format": "{icon}   {volume}%",
+        "format": "{icon}  {volume}%",
         "format-bluetooth": "{volume}%   {icon}  {format_source} ",
         "format-bluetooth-muted": " {icon} {format_source}",
         "format-muted": " {format_source}",

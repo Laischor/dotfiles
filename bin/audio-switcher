@@ -23,7 +23,7 @@ ICONS = {
     "headphones": "\uf025",
     "speakers": "\uf028",     # Lautsprecher
     "hdmi": "\uf26c",         # TV / HDMI
-    "card": "\uf001",         # generisch
+    "card": "\uf028",         # generisch (USB-Interface, Audio-Karte)
     "muted": "\uf026",
 }
 
@@ -136,7 +136,7 @@ def cmd_status():
         tip += f"\n({hidden} Gerät(e) ohne Anschluss ausgeblendet)"
     tip += "\n\nKlick: Menü aufklappen\nRechtsklick: Ausgang wählen\nRad: Lautstärke"
     print(json.dumps({
-        "text": f"{icon}  {shortlabel(cur, 18)}",
+        "text": icon,
         "tooltip": tip,
         "class": "bluetooth" if cur["_kind"] == "headset-bt" else "wired",
     }))
