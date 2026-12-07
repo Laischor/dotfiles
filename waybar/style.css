@@ -31,10 +31,10 @@
 }
 
 window#waybar {
-    background-color: rgba(0,0,0,0.8);
+    /* durchgehender schwarzer Streifen statt transparentem Balken */
+    background: #000000;
     border-bottom: 0px solid #CCCCCC;
     /* color: #FFFFFF; */
-    background: transparent;
     transition-property: background-color;
     transition-duration: .5s;
 }
