@@ -214,8 +214,8 @@
             "click-to-reveal": true
         },
         "modules": [
-            "custom/audio",        // Leader: Icon + Geraet, bleibt sichtbar
-            "custom/audio-menu",   // rofi-Menue: Ausgang waehlen
+            "custom/audio",        // Leader: nur Icon, bleibt sichtbar
+            "custom/audio-device", // Name des aktiven Ausgangs (Klick = Menue)
             "pulseaudio",          // Lautstaerke, Mausrad = lauter/leiser
             "bluetooth"            // BT-Status, Klick = blueman
         ]
@@ -233,9 +233,10 @@
         "escape": true
     },
 
-    // Eintrag im Drawer: rofi-Menue mit allen Ausgaengen
-    "custom/audio-menu": {
-        "format": "  Ausgänge",
+    // Eintrag im Drawer: Name des aktiven Ausgangs (Klick = Menue)
+    "custom/audio-device": {
+        "exec": "~/.local/bin/audio-switcher --label",
+        "interval": 2,
         "tooltip": false,
         "on-click": "~/.local/bin/audio-switcher",
         "on-click-right": "~/.local/bin/audio-switcher --all"

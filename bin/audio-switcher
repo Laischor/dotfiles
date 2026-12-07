@@ -142,6 +142,17 @@ def cmd_status():
     }))
 
 
+def cmd_label():
+    """Nur der Name des aktuellen Ausgangs (fuer das Waybar-Drawer-Modul)."""
+    sinks = get_sinks()
+    default = get_default()
+    cur = next((s for s in sinks if s["name"] == default), None)
+    if cur is None:
+        print("kein Ausgang")
+        return
+    print(shortlabel(cur, 18))
+
+
 def cmd_menu(show_all=False):
     everything = get_sinks()
     default = get_default()
@@ -205,6 +216,8 @@ if __name__ == "__main__":
     try:
         if arg == "--status":
             cmd_status()
+        elif arg == "--label":
+            cmd_label()
         elif arg == "--list":
             cmd_list()
         elif arg == "--next":

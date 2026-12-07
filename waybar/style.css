@@ -445,7 +445,7 @@ window#waybar.empty #window {
 /* Leader und Drawer-Kinder teilen sich einen Kasten,
    daher hier Hintergrund/Rand der Einzelmodule aushebeln */
 #audio #custom-audio,
-#audio #custom-audio-menu,
+#audio #custom-audio-device,
 #audio #pulseaudio,
 #audio #bluetooth {
     background: transparent;
@@ -467,7 +467,6 @@ window#waybar.empty #window {
     margin: 0px;
 }
 
-#audio #custom-audio-menu:hover,
 #audio #pulseaudio:hover,
 #audio #bluetooth:hover,
 #audio #custom-audio:hover {
