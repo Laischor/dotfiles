@@ -19,7 +19,7 @@ hl.bind(mainMod .. " + B",      hl.dsp.exec_cmd("brave"))                    -- 
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("~/.config/hypr/reload-waybar.sh"))     -- Reload Waybar
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("~/.config/hypr/reload-hyprpaper.sh"))  -- Reload hyprpaper after changing the wallpaper
 hl.bind(mainMod .. " + A",       hl.dsp.exec_cmd("~/.local/bin/audio-switcher"))             -- Audio-Ausgang waehlen
-hl.bind(mainMod .. " + ALT + L", hl.dsp.exec_cmd("hyprlock"))                          -- Bildschirm sperren (SUPER+L ist focus right)
+hl.bind(mainMod .. " + ALT + L", hl.dsp.exec_cmd("wlogout -b 4"))                       -- Power-Menue per Tastatur: l=Lock e=Exit s=Shutdown r=Reboot
 
 hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd("wpctl set-volume -l 1.4 @DEFAULT_AUDIO_SINK@ 5%+"))
 hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd("wpctl set-volume -l 1.4 @DEFAULT_AUDIO_SINK@ 5%-"))
