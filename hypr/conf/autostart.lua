@@ -4,7 +4,7 @@
 hl.on("hyprland.start", function()
     hl.exec_cmd("waybar")
     hl.exec_cmd("hyprpaper")
-    hl.exec_cmd("dunst")
+    hl.exec_cmd("swaync")  -- Benachrichtigungen inkl. Verlauf/DND-Panel (ersetzt dunst)
     hl.exec_cmd("systemctl --user start hyprpolkitagent")  -- polkit-Dialoge (pkexec, z.B. input-remapper)
     -- input-remapper: der udev-Trigger läuft beim Boot vor der Session und scheitert
     -- ("before a user told the service about their session"), deshalb hier nachladen.
