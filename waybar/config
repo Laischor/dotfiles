@@ -21,6 +21,7 @@
     "modules-right": [
         "group/audio",
         "network",
+        "custom/swaync",
         "tray",
         "custom/exit",
         "clock"

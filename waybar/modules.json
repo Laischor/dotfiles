@@ -65,6 +65,30 @@
         }
     },
 
+    // Benachrichtigungen: swaync (Panel statt Waybar-Drawer)
+    // -swb = subscribe-waybar (liefert JSON mit alt/text/tooltip), Klick toggelt das Panel
+    "custom/swaync": {
+        "exec": "swaync-client -swb",
+        "return-type": "json",
+        "format": "{icon}",
+        "format-icons": {
+            "notification": "\uf0f3",
+            "none": "\uf0f3",
+            "dnd-notification": "\uf1f6",
+            "dnd-none": "\uf1f6",
+            "inhibited-notification": "\uf05e",
+            "inhibited-none": "\uf05e",
+            "dnd-inhibited-notification": "\uf05e",
+            "dnd-inhibited-none": "\uf05e"
+        },
+        "on-click": "swaync-client -t -sw",
+        "on-click-right": "swaync-client -d -sw",
+        "on-scroll-up": "swaync-client -t -sw",
+        "on-scroll-down": "swaync-client -C -sw",
+        "tooltip": false,
+        "escape": true
+    },
+
     // System tray
     "tray": {
         // "icon-size": 21,
