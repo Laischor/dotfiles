@@ -134,6 +134,7 @@ def cmd_status():
     hidden = len(get_sinks()) - len(sinks)
     if hidden:
         tip += f"\n({hidden} Gerät(e) ohne Anschluss ausgeblendet)"
+    tip += "\n\nKlick: Menü aufklappen\nRechtsklick: Ausgang wählen\nRad: Lautstärke"
     print(json.dumps({
         "text": f"{icon}  {shortlabel(cur, 18)}",
         "tooltip": tip,

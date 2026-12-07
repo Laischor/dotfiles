@@ -431,6 +431,56 @@ window#waybar.empty #window {
 }
 
 /* -----------------------------------------------------
+ * Audio Group (Leader + Pop-Down)
+ * ----------------------------------------------------- */
+
+#audio {
+    background-color: @backgroundlight;
+    border-radius: 5px 5px 5px 5px;
+    margin: 3px 15px 3px 0px;
+    padding: 0px;
+    opacity: 1.0;
+}
+
+/* Leader und Drawer-Kinder teilen sich einen Kasten,
+   daher hier Hintergrund/Rand der Einzelmodule aushebeln */
+#audio #custom-audio,
+#audio #custom-audio-menu,
+#audio #pulseaudio,
+#audio #bluetooth {
+    background: transparent;
+    margin: 0px;
+    padding: 2px 8px 0px 8px;
+    border-radius: 0px;
+    font-size: 16px;
+    color: @textcolor2;
+    opacity: 1.0;
+}
+
+#audio #custom-audio {
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+#audio #bluetooth.off {
+    padding: 0px;
+    margin: 0px;
+}
+
+#audio #custom-audio-menu:hover,
+#audio #pulseaudio:hover,
+#audio #bluetooth:hover,
+#audio #custom-audio:hover {
+    background-color: @workspacesbackground2;
+    opacity: 0.8;
+}
+
+#audio #custom-audio.muted,
+#audio #pulseaudio.muted {
+    color: @textcolor1;
+}
+
+/* -----------------------------------------------------
  * Network
  * ----------------------------------------------------- */
 

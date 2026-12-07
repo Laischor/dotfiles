@@ -155,9 +155,12 @@
         "format-icons": [" ", " ", " ", " ", " "]
     },
 
-    // Pulseaudio
+    // Pulseaudio (lebt im Pop-Down-Menue von group/audio)
     "pulseaudio": {
-        // "scroll-step": 1, // %, can be a float
+        "scroll-step": 5, // %, can be a float
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "on-scroll-up": "wpctl set-volume -l 1.4 @DEFAULT_AUDIO_SINK@ 5%+",
+        "on-scroll-down": "wpctl set-volume -l 1.4 @DEFAULT_AUDIO_SINK@ 5%-",
         "format": "{icon}   {volume}%",
         "format-bluetooth": "{volume}%   {icon}  {format_source} ",
         "format-bluetooth-muted": " {icon} {format_source}",
@@ -173,20 +176,45 @@
             "car": "",
             "default": ["", " ", " "]
         },
-        "on-click": "~/.local/bin/audio-switcher"
     },
 
-    // Audio-Ausgang umschalten (Klick = Menue, Rad = Lautstaerke)
+    // Audio: ein einziges Modul in der Leiste, das Rest klappt per Klick auf
+    // Leader = aktueller Ausgang (Geraetename), Drawer = Lautstaerke/Geraetewahl/BT
+    "group/audio": {
+        "orientation": "inherit",
+        "drawer": {
+            "transition-duration": 250,
+            "children-class": "audio-child",
+            // false = Drawer schiebt sich von rechts nach links auf
+            "transition-left-to-right": false,
+            "click-to-reveal": true
+        },
+        "modules": [
+            "custom/audio",        // Leader: Icon + Geraet, bleibt sichtbar
+            "custom/audio-menu",   // rofi-Menue: Ausgang waehlen
+            "pulseaudio",          // Lautstaerke, Mausrad = lauter/leiser
+            "bluetooth"            // BT-Status, Klick = blueman
+        ]
+    },
+
+    // Audio-Ausgang umschalten (Linksklick = Drawer auf, Rechtsklick = Menue, Rad = Lautstaerke)
     "custom/audio": {
         "exec": "~/.local/bin/audio-switcher --status",
-        "on-click": "~/.local/bin/audio-switcher",
-        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "on-click-right": "~/.local/bin/audio-switcher",
         "on-scroll-up": "wpctl set-volume -l 1.4 @DEFAULT_AUDIO_SINK@ 5%+",
         "on-scroll-down": "wpctl set-volume -l 1.4 @DEFAULT_AUDIO_SINK@ 5%-",
         "interval": 2,
         "return-type": "json",
         "tooltip": true,
         "escape": true
+    },
+
+    // Eintrag im Drawer: rofi-Menue mit allen Ausgaengen
+    "custom/audio-menu": {
+        "format": "  Ausgänge",
+        "tooltip": false,
+        "on-click": "~/.local/bin/audio-switcher",
+        "on-click-right": "~/.local/bin/audio-switcher --all"
     },
 
     // Bluetooth

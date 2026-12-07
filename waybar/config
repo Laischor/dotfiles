@@ -19,9 +19,7 @@
         "hyprland/window"
     ],
     "modules-right": [
-        "custom/audio",
-        "pulseaudio",
-        "bluetooth",
+        "group/audio",
         "network",
         "tray",
         "custom/exit",
